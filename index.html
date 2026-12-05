@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>CareConnect – Interactive Prototype</title>
+<style>
+:root{
+--primary:#1F5FAD; --primary-dark:#174A88; --primary-soft:#E6EEF9;
+--success:#246B42; --success-soft:#E3F3EA; --warning:#8A5300; --warning-soft:#FFF1DB;
+--danger:#B3261E; --danger-soft:#FBE7E5;
+--bg:#F5F7FA; --card:#FFFFFF; --text:#1B2430; --muted:#5B6878; --line:#DCE2EA;
+--radius:14px; --tap:48px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#DDE3EA}
+body{display:flex;align-items:center;justify-content:center}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:38px;box-shadow:0 0 0 10px #1b2430,0 20px 60px rgba(0,0,0,.35);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media (max-width:500px){body{display:block;background:var(--bg)} .phone{width:100%;height:100%;border-radius:0;box-shadow:none}}
+.statusbar{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;font-weight:600;color:var(--text)}
+@media (max-width:500px){.statusbar{display:none}}
+.screen{flex:1;overflow-y:auto;padding:0 18px 18px}
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 0 14px;position:sticky;top:0;background:var(--bg);z-index:5}
+.topbar h1{font-size:22px;margin:0;flex:1}
+.back{width:var(--tap);height:var(--tap);border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;cursor:pointer;color:var(--text)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;border:1px solid var(--line)}
+.card h2{font-size:16px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600;font-size:15px}
+.row .s{color:var(--muted);font-size:13px;margin-top:2px}
+.icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none;background:var(--primary-soft)}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.p-taken{background:var(--success-soft);color:var(--success)}
+.p-due{background:var(--warning-soft);color:var(--warning)}
+.p-missed{background:var(--danger-soft);color:var(--danger)}
+.p-later,.p-notyet{background:#EEF1F5;color:var(--muted)}
+.btn{min-height:var(--tap);border-radius:12px;border:0;padding:0 18px;font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:active{background:var(--primary-dark)}
+.btn-secondary{background:#fff;color:var(--primary);border:2px solid var(--primary)}
+.btn-ghost{background:transparent;color:var(--primary);width:auto;padding:0 8px}
+.btn-small{min-height:38px;font-size:14px;width:auto;padding:0 14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.progress{height:10px;background:#E8ECF1;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.progress>div{height:100%;background:var(--success)}
+.nav{flex:none;display:flex;border-top:1px solid var(--line);background:#fff;padding-bottom:10px}
+.nav button{flex:1;border:0;background:none;padding:8px 0 4px;font-size:11px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;font-weight:600}
+.nav button span{font-size:21px}
+.nav button.active{color:var(--primary)}
+.nav button.active span{transform:scale(1.1)}
+label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;min-height:var(--tap);border:1.5px solid #C5CED9;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff;color:var(--text);font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:3px solid #A9C6EE;border-color:var(--primary)}
+.err input,.err select{border-color:var(--danger)}
+.errmsg{color:var(--danger);font-size:13px;margin-top:4px;display:none;font-weight:600}
+.err .errmsg{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:1.5px solid #C5CED9;background:#fff;border-radius:22px;padding:0 14px;font-size:14.5px;cursor:pointer;font-weight:600;color:var(--text)}
+.chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.seg{display:flex;background:#E8ECF1;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;min-height:40px;font-weight:700;color:var(--muted);cursor:pointer;font-size:14px}
+.seg button.on{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps div{flex:1;height:5px;border-radius:3px;background:#DCE2EA}
+.steps div.on{background:var(--primary)}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#1B2430;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:14.5px;transform:translateY(220px);transition:transform .25s,visibility .25s;visibility:hidden;pointer-events:none;z-index:50}
+.toast.show{transform:none;visibility:visible;pointer-events:auto}
+.toast button{margin-left:auto;background:none;border:0;color:#8FC1FF;font-weight:800;font-size:14.5px;cursor:pointer;min-height:40px}
+.modal-bg{position:absolute;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:flex-end;z-index:60}
+.modal{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px 18px 26px}
+.modal h3{margin:0 0 8px;font-size:19px}
+.modal p{color:var(--muted);margin:0 0 16px;font-size:15px;line-height:1.4}
+.stack>*+*{margin-top:10px}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--warning-soft);color:#6B4100;border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:14px}
+.welcome{display:flex;flex-direction:column;justify-content:center;min-height:100%;padding:10px 4px}
+.logo{width:64px;height:64px;border-radius:18px;background:var(--primary);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.role{display:flex;gap:14px;align-items:center;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;width:100%;font-family:inherit;color:var(--text)}
+.role:hover{border-color:var(--primary)}
+.role b{display:block;font-size:17px}
+.role small{color:var(--muted);font-size:13.5px}
+.fab{position:sticky;bottom:0}
+/* ---------- senior mode ---------- */
+.senior{background:#FFFDF7;font-size:22px}
+.senior .screen{padding:0 16px 16px}
+.s-top{display:flex;justify-content:space-between;align-items:center;padding:14px 0 6px}
+.s-top .lang{min-height:48px;border:2px solid #1B2430;border-radius:12px;background:#fff;font-size:18px;font-weight:800;padding:0 14px;cursor:pointer;color:#1B2430}
+.s-hello{font-size:30px;font-weight:800;margin:6px 0 2px}
+.s-date{font-size:20px;color:#3d4756;margin-bottom:14px}
+.s-card{background:#fff;border:3px solid #1B2430;border-radius:22px;padding:18px;margin-bottom:14px}
+.s-card .big{font-size:28px;font-weight:800;line-height:1.2}
+.s-card .mid{font-size:21px;color:#2d3746;margin-top:6px;line-height:1.35}
+.s-btn{width:100%;min-height:76px;border-radius:18px;border:0;font-size:25px;font-weight:800;cursor:pointer;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:12px;font-family:inherit}
+.s-yes{background:#1E6B3F;color:#fff}
+.s-call{background:#1F5FAD;color:#fff}
+.s-neutral{background:#fff;color:#1B2430;border:3px solid #1B2430}
+.s-list .it{display:flex;align-items:center;gap:12px;font-size:21px;padding:12px 0;border-top:2px solid #E5E2D8}
+.s-list .it:first-child{border-top:0}
+.s-list .tick{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.s-done{background:#1E6B3F;color:#fff}
+.s-wait{background:#fff;border:3px solid #8A6100;color:#8A6100}
+.s-exit{background:none;border:0;color:#5B6878;font-size:16px;text-decoration:underline;margin:16px auto 4px;display:block;min-height:44px;cursor:pointer}
+.rtl{direction:rtl}
+.senior .toast{font-size:19px;bottom:18px;padding:16px}
+.senior .toast button{font-size:19px}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.pinpad button{min-height:56px;font-size:22px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+.dots{display:flex;gap:12px;justify-content:center;margin:8px 0}
+.dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--primary)}
+.dots span.on{background:var(--primary)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+<div class="statusbar"><span>9:41</span><span>●●● 100%</span></div>
+<div class="screen" id="screen" role="main"></div>
+<nav class="nav" id="nav" aria-label="Main navigation"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="toastUndo">Undo</button></div>
+</div>
+<script>
+/* ================= CareConnect prototype =================
+Caregiver app (Sara, caring for her father Hassan, 78) + Senior mode.
+All data is kept in memory for this session only (prototype). */
+const S = {
+view: 'welcome', params: {}, lang: 'en',
+me: 'Sara',
+senior: { name: 'Hassan', age: 78 },
+family: [
+{ id: 'sara', name: 'Sara', rel: 'Daughter (you)', color: '#1F5FAD', phone: '010 1234 5678' },
+{ id: 'ahmed', name: 'Ahmed', rel: 'Son', color: '#7A4FB5', phone: '011 2345 6789' },
+{ id: 'mona', name: 'Mona', rel: 'Daughter-in-law', color: '#B5594F', phone: '012 3456 7890' }
+],
+meds: [
+{ id: 1, name: 'Amlodipine', dose: '5 mg', form: 'Tablet', food: 'After food', times: ['08:00'], status: { '08:00': 'taken' }, by: { '08:00': 'Hassan' } },
+{ id: 2, name: 'Metformin', dose: '500 mg', form: 'Tablet', food: 'With food', times: ['14:00', '21:00'], status: {}, by: {} },
+{ id: 3, name: 'Aspirin', dose: '75 mg', form: 'Tablet', food: 'After food', times: ['21:00'], status: {}, by: {} }
+],
+appts: [
+{ id: 1, title: 'Cardiology check-up', place: 'Dr. Nabil Farid – El Salam Clinic', date: '2026-12-10', time: '11:00', who: 'ahmed', remind: ['1 day before', '2 hours before'] }
+],
+tasks: [
+{ id: 1, title: 'Buy blood-pressure tablets refill', due: 'Sat 6 Dec', who: null, done: false },
+{ id: 2, title: 'Weekly blood sugar reading', due: 'Sun 7 Dec', who: 'mona', done: false },
+{ id: 3, title: 'Pay pharmacy bill', due: 'Thu 4 Dec', who: 'sara', done: true }
+],
+nextId: 100, now: '13:20', draft: null, undo: null
+};
+const $ = s => document.querySelector(s);
+const fam = id => S.family.find(f => f.id === id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function doses() {
+const list = [];
+S.meds.forEach(m => m.times.forEach(t => list.push({ med: m, time: t, status: m.status[t] || (t < S.now ? (m.addedAt && t < m.addedAt ? 'notyet' : 'missed') : (t <= addMin(S.now, 60) ? 'due' : 'later')) })));
+return list.sort((a, b) => a.time.localeCompare(b.time));
+}
+function addMin(t, n) { const [h, m] = t.split(':').map(Number); const x = h * 60 + m + n; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); }
+function fmt12(t) { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0') + ' ' + ap; }
+function fmtDate(d) { return new Date(d + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+const pillLabel = { taken: '✓ Taken', due: 'Due now', missed: 'Missed', later: 'Later', notyet: 'Starts tomorrow' };
+function go(view, params = {}) { hideToast(); S.view = view; S.params = params; render(); $('#screen').scrollTop = 0; }
+function toast(text, undoFn) {
+$('#toastText').textContent = text;
+const u = $('#toastUndo'); u.style.display = undoFn ? '' : 'none';
+u.textContent = S.lang === 'ar' && S.view.startsWith('senior') ? 'تراجع' : 'Undo';
+u.onclick = () => { if (undoFn) undoFn(); hideToast(); render(); };
+$('#toast').classList.add('show');
+clearTimeout(S.tt); S.tt = setTimeout(hideToast, 5000);
+}
+function hideToast() { $('#toast').classList.remove('show'); }
+function modal(html) {
+const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+bg.addEventListener('click', e => { if (e.target === bg) bg.remove(); });
+$('#phone').appendChild(bg); return bg;
+}
+function closeModal() { document.querySelectorAll('.modal-bg').forEach(m => m.remove()); }
+const NAV = [['home', '🏠', 'Today'], ['meds', '💊', 'Medicines'], ['appts', '📅', 'Visits'], ['tasks', '✅', 'Tasks'], ['family', '👪', 'Family']];
+function renderNav() {
+const nav = $('#nav');
+if (S.view === 'welcome' || S.view.startsWith('senior')) { nav.style.display = 'none'; return; }
+nav.style.display = 'flex';
+const section = S.view.replace(/-.*/, '');
+nav.innerHTML = NAV.map(([v, i, l]) => `<button class="${section === v ? 'active' : ''}" onclick="go('${v}')" aria-current="${section === v ? 'page' : 'false'}"><span aria-hidden="true">${i}</span>${l}</button>`).join('');
+}
+function hdr(title, back) {
+return `<div class="topbar">${back ? `<button class="back" aria-label="Back" onclick="${back}">‹</button>` : ''}<h1>${title}</h1></div>`;
+}
+/* ---------------- screens ---------------- */
+const V = {};
+V.welcome = () => `<div class="welcome">
+<div class="logo" aria-hidden="true">♥</div>
+<h1 style="font-size:28px;margin:0 0 6px">CareConnect</h1>
+<p style="color:var(--muted);margin:0 0 26px;font-size:16px;line-height:1.45">Care for your loved one together – medicines, visits and tasks shared by the whole family.</p>
+<p style="font-weight:700;margin:0 0 10px">Who is using this phone?</p>
+<div class="stack">
+<button class="role" onclick="go('home')"><span class="icon" style="width:52px;height:52px;font-size:26px">👩</span><span><b>I help care for someone</b><small>Family caregiver – full app (Sara)</small></span></button>
+<button class="role" onclick="go('senior')"><span class="icon" style="width:52px;height:52px;font-size:26px;background:#FFF1DB">👴</span><span><b>I am being cared for</b><small>Senior mode – large and simple (Hassan)</small></span></button>
+</div>
+<p class="hint" style="margin-top:22px;text-align:center">Prototype for TM356 · sample data only · no real data is stored</p>
+</div>`;
+V.home = () => {
+const d = doses().filter(x => x.status !== 'notyet'); const later = doses().filter(x => x.status === 'notyet'); const taken = d.filter(x => x.status === 'taken').length;
+const missed = d.filter(x => x.status === 'missed');
+const next = S.appts.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+const open = S.tasks.filter(t => !t.done);
+const unassigned = open.filter(t => !t.who).length;
+return `${hdr('Good afternoon, Sara')}
+<p class="sub">Caring for <b>Hassan (Dad), 78</b> · Thu 4 Dec</p>
+${missed.length ? `<div class="banner" role="alert"><span aria-hidden="true">⚠️</span><div><b>${missed.length} dose missed today.</b> ${missed.map(m => esc(m.med.name) + ' at ' + fmt12(m.time)).join(', ')}. <a href="#" onclick="go('meds');return false" style="color:#6B4100;font-weight:700">Review</a></div></div>` : ''}
+<div class="card"><h2>Today's medicines <span style="font-size:14px;color:var(--muted)">${taken} of ${d.length} taken</span></h2>
+<div class="progress" aria-hidden="true"><div style="width:${d.length ? taken / d.length * 100 : 0}%"></div></div>
+${d.map(x => `<div class="row"><div class="icon" aria-hidden="true">💊</div><div class="grow"><div class="t">${esc(x.med.name)} ${esc(x.med.dose)}</div><div class="s">${fmt12(x.time)} · ${esc(x.med.food)}${x.status === 'taken' && x.med.by[x.time] ? ' · marked by ' + esc(x.med.by[x.time]) : ''}</div></div>${x.status === 'missed' || x.status === 'due' ? `<button class="pill p-${x.status}" style="border:0;cursor:pointer;min-height:36px" onclick="markGiven(${x.med.id},'${x.time}')" aria-label="${pillLabel[x.status]} – tap to record it was taken">${pillLabel[x.status]} ›</button>` : `<span class="pill p-${x.status}">${pillLabel[x.status]}</span>`}</div>`).join('')}
+${later.length ? `<div class="s" style="color:var(--muted);font-size:13px;padding-top:8px;border-top:1px solid var(--line)">New today: ${later.map(x => esc(x.med.name) + ' ' + fmt12(x.time)).join(', ')} – starts tomorrow</div>` : ''}
+</div>
+<div class="card"><h2>Next visit <button class="btn btn-ghost btn-small" onclick="go('appts')">All visits</button></h2>
+${next ? `<div class="row"><div class="icon" aria-hidden="true">🩺</div><div class="grow"><div class="t">${esc(next.title)}</div><div class="s">${fmtDate(next.date)}, ${fmt12(next.time)} · ${esc(next.place)}</div><div class="s">Going with Dad: <b>${next.who ? esc(fam(next.who).name) : 'nobody yet'}</b></div></div></div>` : '<div class="empty">No visits planned</div>'}
+</div>
+<div class="card"><h2>Open tasks <button class="btn btn-ghost btn-small" onclick="go('tasks')">See tasks</button></h2>
+<div class="s" style="color:var(--muted);font-size:14px">${open.length} open · ${unassigned ? `<b style="color:var(--warning)">${unassigned} nobody has taken yet</b>` : 'all have an owner'}</div>
+</div>
+<div class="stack">
+<button class="btn btn-primary" onclick="startAddMed()">＋ Add a medicine</button>
+<button class="btn btn-secondary" onclick="startAddAppt()">＋ Add a doctor visit</button>
+</div>`;
+};
+V.meds = () => `${hdr('Medicines')}
+<p class="sub">Hassan's schedule – shared with the family</p>
+${S.meds.map(m => `<div class="card"><div class="row" style="padding:0"><div class="icon" aria-hidden="true">💊</div><div class="grow"><div class="t">${esc(m.name)} ${esc(m.dose)}</div><div class="s">${esc(m.form)} · ${esc(m.food)}</div><div class="s">${m.times.map(fmt12).join(' · ')}</div></div>
+<button class="btn btn-ghost btn-small" aria-label="Remove ${esc(m.name)}" onclick="confirmRemoveMed(${m.id})">Remove</button></div></div>`).join('')}
+<button class="btn btn-primary" onclick="startAddMed()">＋ Add a medicine</button>`;
+function confirmRemoveMed(id) {
+const m = S.meds.find(x => x.id === id);
+modal(`<h3>Remove ${esc(m.name)}?</h3><p>It will be removed from Dad's schedule and the family will no longer get reminders for it.</p>
+<div class="stack"><button class="btn btn-primary" style="background:var(--danger)" onclick="removeMed(${id})">Remove medicine</button><button class="btn btn-secondary" onclick="closeModal()">Keep it</button></div>`);
+}
+function removeMed(id) {
+const i = S.meds.findIndex(x => x.id === id); const m = S.meds[i]; S.meds.splice(i, 1); closeModal(); render();
+toast(m.name + ' removed', () => S.meds.splice(i, 0, m));
+}
+function markGiven(id, time) {
+const m = S.meds.find(x => x.id === id);
+modal(`<h3>${esc(m.name)} at ${fmt12(time)}</h3><p>Did Dad take this dose? This updates the record for the whole family.</p>
+<div class="stack"><button class="btn btn-primary" onclick="giveDose(${id},'${time}')">Yes, he took it</button><button class="btn btn-secondary" onclick="closeModal();toast('🔔 Reminder sent to Dad')">Not yet – remind Dad</button><button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Cancel</button></div>`);
+}
+function giveDose(id, time) { const m = S.meds.find(x => x.id === id); m.status[time] = 'taken'; m.by[time] = 'Sara'; closeModal(); render(); toast('✓ Recorded as taken', () => { delete m.status[time]; delete m.by[time]; }); }
+/* ---- Task 1: add medicine (2 steps + review) ---- */
+function startAddMed() { S.draft = { name: '', dose: '', form: 'Tablet', food: 'After food', times: [], custom: '' }; go('meds-add', { step: 1 }); }
+V['meds-add'] = () => {
+const d = S.draft, st = S.params.step;
+const timesPreset = [['08:00', 'Morning 8 AM'], ['14:00', 'Afternoon 2 PM'], ['21:00', 'Night 9 PM']];
+const steps = `<div class="steps" aria-label="Step ${st} of 3">${[1, 2, 3].map(i => `<div class="${i <= st ? 'on' : ''}"></div>`).join('')}</div>`;
+if (st === 1) return `${hdr('Add a medicine', "go('meds')")}${steps}
+<p class="sub">Step 1 of 3 · What is the medicine?</p>
+<div id="f-name"><label class="f" for="name">Medicine name</label><input id="name" type="text" list="medlist" value="${esc(d.name)}" placeholder="e.g. Concor" autocomplete="off">
+<datalist id="medlist"><option>Concor</option><option>Atorvastatin</option><option>Omeprazole</option><option>Levothyroxine</option></datalist>
+<div class="errmsg">Please type the medicine name.</div></div>
+<div id="f-dose"><label class="f" for="dose">Dose</label><input id="dose" type="text" value="${esc(d.dose)}" placeholder="e.g. 5 mg or 1 tablet"><div class="hint">Copy it from the box or the prescription.</div><div class="errmsg">Please enter the dose.</div></div>
+<label class="f">Form</label><div class="seg" role="group">${['Tablet', 'Syrup', 'Injection', 'Drops'].map(x => `<button class="${d.form === x ? 'on' : ''}" onclick="S.draft.form='${x}';keepMed();render()">${x}</button>`).join('')}</div>
+<div style="height:22px"></div><button class="btn btn-primary" onclick="medNext1()">Next: when to take it</button>`;
+if (st === 2) return `${hdr('Add a medicine', "go('meds-add',{step:1})")}${steps}
+<p class="sub">Step 2 of 3 · When should Dad take <b>${esc(d.name)}</b>?</p>
+<label class="f">Times each day</label>
+<div class="chips" role="group">${timesPreset.map(([t, l]) => `<button class="chip ${d.times.includes(t) ? 'on' : ''}" aria-pressed="${d.times.includes(t)}" onclick="toggleTime('${t}')">${l}</button>`).join('')}</div>
+<div style="display:flex;gap:8px;margin-top:10px"><input id="custom" type="time" aria-label="Other time" value="${esc(d.custom)}"><button class="btn btn-secondary btn-small" onclick="addCustom()">Add time</button></div>
+${d.times.filter(t => !timesPreset.some(p => p[0] === t)).map(t => `<span class="chip on" style="display:inline-flex;align-items:center;margin-top:8px">${fmt12(t)} <button class="btn-ghost" style="border:0;background:none;color:#fff;font-size:18px;cursor:pointer" aria-label="Remove ${fmt12(t)}" onclick="toggleTime('${t}')">×</button></span>`).join(' ')}
+<div id="f-times" class="${S.params.err ? 'err' : ''}"><div class="errmsg">Choose at least one time.</div></div>
+<label class="f">With food?</label><div class="seg" role="group">${['Before food', 'With food', 'After food', 'Any time'].map(x => `<button class="${d.food === x ? 'on' : ''}" onclick="S.draft.food='${x}';render()">${x}</button>`).join('')}</div>
+<div style="height:22px"></div><button class="btn btn-primary" onclick="medNext2()">Next: check and save</button>`;
+return `${hdr('Check and save', "go('meds-add',{step:2})")}${steps}
+<p class="sub">Step 3 of 3 · Please check before saving</p>
+<div class="card">
+<div class="row"><div class="grow"><div class="s">Medicine</div><div class="t">${esc(d.name)} – ${esc(d.dose)} (${esc(d.form)})</div></div><button class="btn btn-ghost btn-small" onclick="go('meds-add',{step:1})">Edit</button></div>
+<div class="row"><div class="grow"><div class="s">Times</div><div class="t">${d.times.slice().sort().map(fmt12).join(' · ')}</div><div class="s">${esc(d.food)}</div></div><button class="btn btn-ghost btn-small" onclick="go('meds-add',{step:2})">Edit</button></div>
+<div class="row"><div class="grow"><div class="s">Reminders go to</div><div class="t">Hassan (Senior mode) + Sara, Ahmed, Mona</div></div></div>
+</div>
+<button class="btn btn-primary" onclick="saveMed()">Save medicine</button>`;
+};
+function keepMed() { const n = $('#name'), d = $('#dose'); if (n) S.draft.name = n.value.trim(); if (d) S.draft.dose = d.value.trim(); }
+function medNext1() {
+keepMed(); let ok = true;
+['name', 'dose'].forEach(k => { const f = $('#f-' + k); const bad = !S.draft[k]; f.classList.toggle('err', bad); if (bad) ok = false; });
+if (!ok) { (S.draft.name ? $('#dose') : $('#name')).focus(); return; }
+go('meds-add', { step: 2 });
+}
+function toggleTime(t) { const a = S.draft.times; const i = a.indexOf(t); i >= 0 ? a.splice(i, 1) : a.push(t); S.params.err = false; render(); }
+function addCustom() { const v = $('#custom').value; if (!v) { $('#custom').focus(); return; } S.draft.custom = ''; if (!S.draft.times.includes(v)) S.draft.times.push(v); S.params.err = false; render(); }
+function medNext2() { if (!S.draft.times.length) { S.params.err = true; render(); return; } go('meds-add', { step: 3 }); }
+function saveMed() {
+const m = { id: S.nextId++, name: S.draft.name, dose: S.draft.dose, form: S.draft.form, food: S.draft.food, times: S.draft.times.slice().sort(), status: {}, by: {}, addedAt: S.now };
+S.meds.push(m); go('home');
+toast('✓ ' + m.name + ' added. The family will be reminded.', () => S.meds.splice(S.meds.indexOf(m), 1));
+}
+/* ---- Task 2: add a doctor visit and choose who goes ---- */
+V.appts = () => {
+const list = S.appts.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+return `${hdr('Doctor visits')}
+<p class="sub">Upcoming visits for Hassan</p>
+${list.length ? list.map(a => `<div class="card"><div class="row" style="padding:0"><div class="icon" aria-hidden="true">🩺</div><div class="grow"><div class="t">${esc(a.title)}</div><div class="s">${fmtDate(a.date)}, ${fmt12(a.time)}</div><div class="s">${esc(a.place)}</div>
+<div class="s" style="margin-top:6px">Going with Dad: ${a.who ? `<b>${esc(fam(a.who).name)}</b>` : '<span class="pill p-due">Nobody yet</span>'}</div>
+<div class="s">Reminders: ${a.remind.length ? esc(a.remind.join(', ')) : 'none'}</div></div></div></div>`).join('') : '<div class="empty">No visits yet</div>'}
+<button class="btn btn-primary" onclick="startAddAppt()">＋ Add a doctor visit</button>`;
+};
+function startAddAppt() { S.draft = { title: '', place: '', date: '', time: '', who: 'sara', remind: ['1 day before'] }; go('appts-add'); }
+V['appts-add'] = () => {
+const d = S.draft;
+return `${hdr('Add a doctor visit', "go('appts')")}
+<div id="f-title"><label class="f" for="title">What is the visit?</label><input id="title" type="text" value="${esc(d.title)}" placeholder="e.g. Eye check-up"><div class="errmsg">Please say what the visit is.</div></div>
+<div><label class="f" for="place">Doctor / clinic <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input id="place" type="text" value="${esc(d.place)}" placeholder="e.g. Dr. Hany – Nile Eye Center"></div>
+<div style="display:flex;gap:10px">
+<div id="f-date" style="flex:1"><label class="f" for="date">Date</label><input id="date" type="date" min="2026-12-04" value="${esc(d.date)}" onchange="keepAppt();render()"><div class="hint" style="font-weight:700;color:var(--primary)">${d.date ? fmtDate(d.date) : ''}</div><div class="errmsg">Choose a date from today on.</div></div>
+<div id="f-time" style="flex:1"><label class="f" for="time">Time</label><input id="time" type="time" value="${esc(d.time)}"><div class="errmsg">Choose a time.</div></div>
+</div>
+<label class="f">Who will go with Dad?</label>
+<div class="chips" role="radiogroup">${S.family.map(f => `<button class="chip ${d.who === f.id ? 'on' : ''}" role="radio" aria-checked="${d.who === f.id}" onclick="keepAppt();S.draft.who='${f.id}';render()">${esc(f.name)}</button>`).join('')}<button class="chip ${!d.who ? 'on' : ''}" role="radio" aria-checked="${!d.who}" onclick="keepAppt();S.draft.who=null;render()">Ask the family</button></div>
+<div class="hint">${d.who ? esc(fam(d.who).name) + ' will get the visit in their calendar.' : 'Everyone gets a request and the first person to accept will go.'}</div>
+<label class="f">Remind</label>
+<div class="chips" role="group">${['1 day before', '2 hours before', 'Remind Dad too'].map(r => `<button class="chip ${d.remind.includes(r) ? 'on' : ''}" aria-pressed="${d.remind.includes(r)}" onclick="keepAppt();toggleRemind('${r}')">${r}</button>`).join('')}</div>
+<div style="height:22px"></div><button class="btn btn-primary" onclick="saveAppt()">Save visit</button>`;
+};
+function keepAppt() { ['title', 'place', 'date', 'time'].forEach(k => { const e = $('#' + k); if (e) S.draft[k] = e.value.trim(); }); }
+function toggleRemind(r) { const a = S.draft.remind; const i = a.indexOf(r); i >= 0 ? a.splice(i, 1) : a.push(r); render(); }
+function saveAppt() {
+keepAppt(); const d = S.draft; let first = null;
+const bad = { title: !d.title, date: !d.date || d.date < '2026-12-04', time: !d.time };
+Object.keys(bad).forEach(k => { $('#f-' + k).classList.toggle('err', bad[k]); if (bad[k] && !first) first = k; });
+if (first) { $('#' + first).focus(); return; }
+const a = { id: S.nextId++, ...d, place: d.place || 'Clinic not set', remind: d.remind.slice() };
+S.appts.push(a); go('appts');
+toast('✓ Visit saved' + (a.who ? ' – ' + fam(a.who).name + ' is going' : ' – request sent to the family'), () => S.appts.splice(S.appts.indexOf(a), 1));
+}
+/* ---- Task 3: share care tasks ---- */
+V.tasks = () => {
+const tab = S.params.tab || 'open';
+const open = S.tasks.filter(t => !t.done), done = S.tasks.filter(t => t.done);
+const row = t => `<div class="row"><div class="avatar" style="background:${t.who ? fam(t.who).color : '#9AA6B5'}" aria-hidden="true">${t.who ? fam(t.who).name[0] : '?'}</div>
+<div class="grow"><div class="t" style="${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.title)}</div><div class="s">Due ${esc(t.due)} · ${t.who ? (t.who === 'sara' ? 'You' : esc(fam(t.who).name)) : '<b style="color:var(--warning)">Nobody yet</b>'}</div></div>
+${t.done ? '<span class="pill p-taken">Done</span>' : (!t.who ? `<button class="btn btn-primary btn-small" onclick="claim(${t.id})">I'll do it</button>` : (t.who === 'sara' ? `<button class="btn btn-secondary btn-small" onclick="markDone(${t.id})">Mark done</button>` : `<span class="pill p-later">${esc(fam(t.who).name)}'s</span>`))}</div>`;
+return `${hdr('Care tasks')}
+<p class="sub">Share the work fairly between the family</p>
+<div class="seg" role="tablist" style="margin-bottom:12px"><button role="tab" class="${tab === 'open' ? 'on' : ''}" onclick="go('tasks',{tab:'open'})">To do (${open.length})</button><button role="tab" class="${tab === 'done' ? 'on' : ''}" onclick="go('tasks',{tab:'done'})">Done (${done.length})</button></div>
+<div class="card">${(tab === 'open' ? open : done).map(row).join('') || '<div class="empty">Nothing here 🎉</div>'}</div>
+${tab === 'open' ? `<div class="card"><h2>Who is doing what</h2>${S.family.map(f => { const n = open.filter(t => t.who === f.id).length; return `<div class="row"><div class="avatar" style="background:${f.color}">${f.name[0]}</div><div class="grow"><div class="t">${esc(f.name)}</div></div><span class="s">${n} task${n === 1 ? '' : 's'}</span></div>`; }).join('')}</div>` : ''}
+<button class="btn btn-primary" onclick="startAddTask()">＋ Add a task</button>`;
+};
+function claim(id) { const t = S.tasks.find(x => x.id === id); t.who = 'sara'; render(); toast('✓ You took "' + t.title + '"', () => t.who = null); }
+function markDone(id) { const t = S.tasks.find(x => x.id === id); t.done = true; render(); toast('✓ Marked as done', () => t.done = false); }
+function startAddTask() { S.draft = { title: '', due: 'Sat 6 Dec', who: null }; go('tasks-add'); }
+V['tasks-add'] = () => {
+const d = S.draft;
+return `${hdr('Add a task', "go('tasks')")}
+<div id="f-ttitle"><label class="f" for="ttitle">What needs doing?</label><input id="ttitle" type="text" value="${esc(d.title)}" placeholder="e.g. Pick up test results"><div class="errmsg">Please describe the task.</div></div>
+<label class="f">When?</label><div class="chips">${['Today', 'Tomorrow', 'Sat 6 Dec', 'Next week'].map(x => `<button class="chip ${d.due === x ? 'on' : ''}" onclick="keepTask();S.draft.due='${x}';render()">${x}</button>`).join('')}</div>
+<label class="f">Who will do it?</label><div class="chips">${S.family.map(f => `<button class="chip ${d.who === f.id ? 'on' : ''}" onclick="keepTask();S.draft.who='${f.id}';render()">${f.id === 'sara' ? 'Me' : esc(f.name)}</button>`).join('')}<button class="chip ${!d.who ? 'on' : ''}" onclick="keepTask();S.draft.who=null;render()">Anyone</button></div>
+<div style="height:22px"></div><button class="btn btn-primary" onclick="saveTask()">Save task</button>`;
+};
+function keepTask() { const e = $('#ttitle'); if (e) S.draft.title = e.value.trim(); }
+function saveTask() { keepTask(); if (!S.draft.title) { $('#f-ttitle').classList.add('err'); $('#ttitle').focus(); return; } const t = { id: S.nextId++, ...S.draft, done: false }; S.tasks.unshift(t); go('tasks'); toast('✓ Task added', () => S.tasks.splice(S.tasks.indexOf(t), 1)); }
+V.family = () => `${hdr('Family')}
+<p class="sub">People who care for Hassan</p>
+<div class="card">${S.family.map(f => `<div class="row"><div class="avatar" style="background:${f.color}">${f.name[0]}</div><div class="grow"><div class="t">${esc(f.name)}</div><div class="s">${esc(f.rel)}</div></div></div>`).join('')}</div>
+<div class="card"><h2>Senior mode</h2><p style="margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.45">A very simple screen for Dad with big text and buttons: his next medicine, a "Call my family" button and nothing else.</p>
+<button class="btn btn-secondary" onclick="go('senior')">Open senior mode on this phone</button></div>
+<div class="card"><h2>Privacy</h2><p style="margin:0;color:var(--muted);font-size:14px;line-height:1.45">Only the people above can see Dad's health information. Hassan agreed to share it on 1 Dec 2026. <a href="#" onclick="return false">Manage sharing</a></p></div>`;
+/* ---------------- Senior mode ---------------- */
+const FOOD_AR = { 'Before food': 'قبل الأكل', 'With food': 'مع الأكل', 'After food': 'بعد الأكل', 'Any time': 'أي وقت' };
+const food = f => S.lang === 'ar' ? (FOOD_AR[f] || f) : f;
+const tm = t => S.lang === 'ar' ? `<bdi dir="ltr">${fmt12(t)}</bdi>` : fmt12(t);
+const T = {
+en: { hello: 'Good afternoon, Hassan', date: 'Thursday 4 December', next: 'Your next medicine', took: '✓ I took it', notyet: 'Not now', call: '📞 Call my family', today: 'Today', done: 'Taken', wait: 'Later', nowL: 'Now', all: 'You have taken all your medicines today. Well done!', exit: 'Family member? Exit senior mode', who: 'Who do you want to call?', calling: 'Calling', end: 'End call', saved: 'Thank you! Sara can see that you took it.', at: 'at', back: 'Back', visit: 'Next doctor visit', with: 'with', lang: 'عربي' },
+ar: { hello: 'مساء الخير يا حاج حسن', date: 'الخميس ٤ ديسمبر', next: 'الدواء اللي جاي', took: '✓ أخدته', notyet: 'مش دلوقتي', call: '📞 كلّم عيلتي', today: 'النهارده', done: 'اتاخد', wait: 'بعدين', nowL: 'دلوقتي', all: 'أخدت كل أدويتك النهارده. برافو عليك!', exit: 'فرد من العيلة؟ اخرج من الوضع المبسط', who: 'عايز تكلم مين؟', calling: 'بيتصل بـ', end: 'إنهاء المكالمة', saved: 'شكراً! سارة شايفة إنك أخدته.', at: 'الساعة', back: 'رجوع', visit: 'ميعاد الدكتور الجاي', with: 'مع', lang: 'English' }
+};
+function seniorDue() { return doses().find(x => x.status !== 'taken' && x.status !== 'notyet'); }
+V.senior = () => {
+const t = T[S.lang], d = doses().filter(x => x.status !== 'notyet'), due = seniorDue();
+const next = S.appts.slice().sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+return `<div class="${S.lang === 'ar' ? 'rtl' : ''}">
+<div class="s-top"><span style="font-size:18px;font-weight:700">♥ CareConnect</span><button class="lang" onclick="S.lang=S.lang==='en'?'ar':'en';render()">${t.lang}</button></div>
+<div class="s-hello">${t.hello}</div><div class="s-date">${t.date}</div>
+${due ? `<div class="s-card" style="border-color:#1F5FAD"><div class="mid">${t.next}</div><div class="big">💊 <bdi>${esc(due.med.name)} – ${esc(due.med.dose)}</bdi></div><div class="mid">${t.at} ${tm(due.time)} · ${esc(food(due.med.food))}</div>
+<button class="s-btn s-yes" onclick="seniorTook(${due.med.id},'${due.time}')">${t.took}</button></div>`
+: `<div class="s-card" style="border-color:#1E6B3F"><div class="big">🎉</div><div class="mid">${t.all}</div></div>`}
+<button class="s-btn s-call" onclick="go('senior-call')">${t.call}</button>
+<div class="s-card s-list" style="margin-top:14px"><div class="mid" style="font-weight:800;margin:0 0 4px">${t.today}</div>
+${d.map(x => `<div class="it"><span class="tick ${x.status === 'taken' ? 's-done' : 's-wait'}" aria-hidden="true">${x.status === 'taken' ? '✓' : '•'}</span><span style="flex:1">${tm(x.time)} – <bdi>${esc(x.med.name)}</bdi></span><span style="font-size:17px;color:${x.status === 'taken' ? '#1E6B3F' : '#8A6100'};font-weight:700">${x.status === 'taken' ? t.done : (x.status === 'later' ? t.wait : t.nowL)}</span></div>`).join('')}
+</div>
+${next ? `<div class="s-card"><div class="mid" style="font-weight:800;margin:0">${t.visit}</div><div class="mid">🩺 ${esc(next.title)}<br><bdi>${fmtDate(next.date)}</bdi> ${t.at} ${tm(next.time)}${next.who ? ' · ' + t.with + ' ' + esc(fam(next.who).name) : ''}</div></div>` : ''}
+<button class="s-exit" onclick="askPin()">${t.exit}</button></div>`;
+};
+function seniorTook(id, time) {
+const m = S.meds.find(x => x.id === id); m.status[time] = 'taken'; m.by[time] = 'Hassan'; render();
+toast(T[S.lang].saved, () => { delete m.status[time]; delete m.by[time]; });
+}
+V['senior-call'] = () => {
+const t = T[S.lang];
+return `<div class="${S.lang === 'ar' ? 'rtl' : ''}"><div class="s-top"><button class="lang" onclick="go('senior')">‹ ${t.back}</button></div>
+<div class="s-hello" style="margin-bottom:16px">${t.who}</div>
+${S.family.map(f => `<button class="s-btn s-neutral" style="justify-content:flex-start;padding:0 18px" onclick="go('senior-calling',{id:'${f.id}'})"><span class="avatar" style="background:${f.color};width:52px;height:52px;font-size:24px">${f.name[0]}</span>${esc(f.name)}</button>`).join('')}</div>`;
+};
+V['senior-calling'] = () => {
+const t = T[S.lang], f = fam(S.params.id);
+return `<div class="${S.lang === 'ar' ? 'rtl' : ''}" style="text-align:center;padding-top:70px">
+<div class="avatar" style="background:${f.color};width:120px;height:120px;font-size:56px;margin:0 auto 20px">${f.name[0]}</div>
+<div class="s-hello">${t.calling} ${esc(f.name)}…</div><div class="s-date">${esc(f.phone)}</div>
+<button class="s-btn" style="background:#B3261E;color:#fff;margin-top:60px" onclick="go('senior')">${t.end}</button></div>`;
+};
+function askPin() {
+S.pin = '';
+const draw = () => `<h3>Family PIN</h3><p>Enter the 4-digit family PIN to leave senior mode. (Prototype PIN: 1234)</p>
+<div class="dots">${[0, 1, 2, 3].map(i => `<span class="${i < S.pin.length ? 'on' : ''}"></span>`).join('')}</div><div class="errmsg" id="pinerr" style="text-align:center">Wrong PIN – try again</div>
+<div class="pinpad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button onclick="pinKey('${k}')">${k}</button>`).join('')}</div>
+<button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Cancel – stay in senior mode</button>`;
+S.pinModal = modal(draw()); S.pinDraw = draw;
+}
+function pinKey(k) {
+if (k === '⌫') S.pin = S.pin.slice(0, -1); else if (S.pin.length < 4) S.pin += k;
+const m = S.pinModal.querySelector('.modal'); m.innerHTML = S.pinDraw();
+if (S.pin.length === 4) {
+if (S.pin === '1234') { closeModal(); S.lang = 'en'; go('family'); toast('Senior mode closed'); }
+else { S.pin = ''; m.innerHTML = S.pinDraw(); m.querySelector('#pinerr').style.display = 'block'; }
+}
+}
+function render() {
+const phone = $('#phone');
+phone.classList.toggle('senior', S.view.startsWith('senior'));
+$('#screen').innerHTML = (V[S.view] || V.welcome)();
+renderNav();
+}
+render();
+</script>
+</body>
+</html>
